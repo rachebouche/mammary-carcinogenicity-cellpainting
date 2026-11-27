@@ -1,0 +1,5 @@
+protocol,features,AUC-ROC,DMSO silhouette by source
+int,748.0,0.6304,-0.0193
+int + sphering,748.0,0.427,-0.0421
+outlier,721.0,0.6941,-0.2632
+outlier + sphering,721.0,0.5078,-0.0403
