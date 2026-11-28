@@ -9,7 +9,7 @@ umap-learn==0.5.9
 dynamicTreeCut==0.1.1
 kneed==0.8.6
 pubchempy==1.0.5
-rdkit==2024.3.6
+rdkit==2025.9.6
 requests==2.32.5
 openpyxl==3.1.5
 jupyter

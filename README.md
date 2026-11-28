@@ -41,7 +41,17 @@ Archived at Zenodo: doi: 10.5281/zenodo.21512685
 ├── analyses/
 │   ├── UMAP/umap_exploratory_analysis.ipynb                 # Methods 2.3.1, Figure 1
 │   ├── ClusterMap/clustermap.ipynb                           # Methods 2.3.2, Figure 2
-│   └── Guilt-By-Association/guilt-by-association_2_clean.ipynb  # Methods 2.4, Results 3.2, Table 1
+│   ├── Guilt-By-Association/guilt-by-association_2_clean.ipynb  # Methods 2.4, Results 3.2, Table 1
+│   ├── Preprocessing-Comparison/                             # Methods 2.2, Tab. S7
+│   │   ├── fetch_protocol_variants.py                        # extracts the needed wells from the 4 preprocessed parquet files
+│   │   ├── preprocessing_comparison.py                       # AUC-ROC + DMSO silhouette per protocol
+│   │   └── results/protocol_comparison.csv
+│   ├── QSAR/                                                 # Methods 2.6, Results (Tab. 4)
+│   │   ├── qsar_baseline.ipynb                               # Random Forest on Morgan / MACCS / RDKit 2D, bootstrap vs GBA
+│   │   └── results/
+│   └── ToxCast-Tox21/                                        # Methods 2.5, Tab. S8
+│       ├── candidates_toxicity.py                            # CompTox CTX API (ToxCast/Tox21, ToxValDB)
+│       └── results/                                          # Tab_S8.{csv,xlsx} and intermediate tables
 ├── figures/                                                   # all figures, referenced by the notebooks above
 ├── requirements.txt
 ├── LICENSE
@@ -74,6 +84,20 @@ Archived at Zenodo: doi: 10.5281/zenodo.21512685
    diagnostic (Section 6.1) explaining why the RF-selected-feature scenario is evaluated
    with a nested (non-leaky) cross-validation.
 
+7. **`analyses/Preprocessing-Comparison/`** - `fetch_protocol_variants.py` (needs the four
+   preprocessed parquet files, see *Data availability*; usage in its docstring) then
+   `preprocessing_comparison.py`, which reproduces Tab. S7. The extracted inputs are cached in
+   `data_cache/` (not tracked).
+8. **`analyses/QSAR/qsar_baseline.ipynb`** - QSAR Random Forest models on the reference set
+   (51 compounds) and on the full set (1,104 compounds), and paired bootstrap against the GBA
+   scores (Section 2.6, Tab. 4). Takes about 50 minutes (LOOCV, 1,000 trees). The RDKit 2D
+   descriptors depend on the RDKit version (210 descriptors in 2024.03, 217 from 2024.09
+   onward): the reported values were obtained with RDKit 2025.09.6.
+9. **`analyses/ToxCast-Tox21/candidates_toxicity.py`** - ToxCast/Tox21 and ToxValDB summary of
+   the candidate compounds (Tab. S8). Needs a CompTox CTX API key in the environment
+   (`export CTX_API_KEY=...`); the key is never written to a file. API responses are cached in
+   `data_cache/ctx/` (not tracked), after which the script re-runs offline.
+
 Steps 1-3 only need to be rerun if you want to regenerate the derived CSVs from scratch;
 their outputs are already included in this repository (except the large raw parquet).
 Steps 4-6 can be run directly against the included `data/processed/int_ns_h/*.csv` files.
@@ -93,13 +117,18 @@ configuration described in Methods 2.2. The per-compound profiles derived from i
 (`data/processed/int_ns_h/*.csv`) **are** included, so the analysis notebooks (steps 4-6
 above) can be run without downloading the raw parquet.
 
+The four preprocessed variants compared in Tab. S7 (about 2.6 GB each, same recipe with and
+without sphering, inverse normal transform or outlier removal) are not included either;
+`analyses/Preprocessing-Comparison/fetch_protocol_variants.py` extracts from them the few
+data needed by the comparison.
+
 Mammary carcinogenicity annotations are from Kay & Rudel (2024),
 https://doi.org/10.1289/ehp13233. Endocrine-disruptor candidate lists are from EDLists,
 https://edlists.org.
 
 ## Environment
 
-Python 3.13. Install dependencies with:
+Python 3.13 (the QSAR notebook was run with Python 3.14 and RDKit 2025.09.6). Install dependencies with:
 
 ```bash
 pip install -r requirements.txt
